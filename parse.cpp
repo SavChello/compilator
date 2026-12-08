@@ -30,6 +30,7 @@ Node_t* getG(const char* arr, Parse_t* str)
     str->s = arr;
     str->p = 0;
     skipSpace(str);
+    
     Node_t* val = getOp(str);
     if (str->s[str->p] != '$')
         syntaxError(str);
@@ -52,6 +53,8 @@ Node_t* getN(Parse_t* str)
     
     Node_t* create_node = _NUM(val);
     skipSpace(str);
+
+    if (comparison(PARSE_DIFF, str)) return _DIFF(node);
     return create_node;
 }
 
@@ -88,38 +91,23 @@ Node_t* getIf(Parse_t* str)
     {
         Node_t* val1 = getE(str);
 
-        if (comparison(PARSE_EQL, str))
-        {   
-            Node_t* val3 = getE(str);
-            val1 = _EQL(val1, val3);
-        }
-        else if (comparison(PARSE_GR_EQL, str))
-        {   
-            Node_t* val3 = getE(str);
-            val1 = _G_EQL(val1, val3);
-        }
+        if (comparison(PARSE_EQL, str)) 
+            val1 = _EQL(val1, getE(str));
+        
+        else if (comparison(PARSE_GR_EQL, str)) 
+            val1 = _G_EQL(val1, getE(str));
+        
         else if (comparison(PARSE_LS_EQL, str))
-        {   
-            Node_t* val3 = getE(str);
-            val1 = _L_EQL(val1, val3);
-        }
+            val1 = _L_EQL(val1, getE(str));
+        
         else if (comparison(PARSE_GREAT, str))
-        {   
-            Node_t* val3 = getE(str);
-            val1 = _GRT(val1, val3);
-        }
+            val1 = _GRT(val1, getE(str));
+        
         else if (comparison(PARSE_LESS, str))
-        {   
-            Node_t* val3 = getE(str);
-            val1 = _LES(val1, val3);
-        }
-        if (str->s[str->p] == ')')
-        {   
-            str->p++;
-            skipSpace(str);
-            Node_t* val2 = getA(str);
-            return _IF(val1, val2);
-        }
+            val1 = _LES(val1, getE(str));
+        
+        if (comparison(")", str))
+            return _IF(val1, getA(str));
     }
     syntaxError(str);
     return NULL;
@@ -129,10 +117,8 @@ Node_t* getA(Parse_t* str)
 {
     Node_t* val1 = getE(str);
     if (comparison(PARSE_ASGN, str))
-    {
-        Node_t* val2 = getE(str);
-        return _ASGN(val1, val2);
-    }
+        return _ASGN(val1, getE(str));
+
     return val1;
 }
 
@@ -175,9 +161,7 @@ Node_t* getD(Parse_t* str)
     Node_t* val = getP(str);
 
     while (comparison(PARSE_DEG, str))
-    {
         val = _DEG(val, getP(str));
-    }
     
     return val;
 }
