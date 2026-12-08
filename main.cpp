@@ -2,13 +2,13 @@
 
 
 
-int main() 
+int main(int argc, char* argv[]) 
 {
-    char arr[256] = "";
     Parse_t str;
     str.s = NULL;
+    if (argc != 2) return -fprintf(stderr, "No file\n");
 
-    scanf("%s", arr);
+    char* arr = strRead(argv[1]);
     Node_t* node = getG(arr, &str);
     Dump(node);
     nodeDestruct(node);

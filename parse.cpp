@@ -1,101 +1,38 @@
 #include "parse.h"
 
-
-void syntaxError()
+void syntaxError(const Parse_t* str)
 {
-    printf("Syntax Error\n");
+    printf("Syntax Error at pos %d: \"%s\"\n", str->p, str->s + str->p);
 }
 
 bool comparison(const char* oper, Parse_t* str)
 {   
-    bool f = strncmp(str->s + str->p, oper, strlen(oper)) == 0;
-    if (f) 
-        str->p += strlen(oper);
-
-    return f;
-}
-
-Node_t* nodeAlloc(Types type, Node_t* left, Node_t* right)  
-{
-    Node_t *node  = (Node_t*) calloc(1, sizeof(Node_t));
-    nodeAssert(node);
-
-    node->type = type;
-    if (left)  left->parent  = node;
-    if (right) right->parent = node;
-
-    return node;
-}
-
-Node_t* nodeNewOper(Operations data, Node_t* left, Node_t* right) 
-{
-    Node_t* node = nodeAlloc(TYPE_OP, left, right);
-    nodeAssert(node);
-    
-    node->data.op = data;
-    node->left  = left;
-    node->right = right;
-    return node;
-}
-
-Node_t* nodeNewElem(elem_t data) 
-{
-    Node_t* node = nodeAlloc(TYPE_CONST, NULL, NULL);
-    nodeAssert(node);
-    
-    node->data.elem = data;
-    return node;
-}
-
-Node_t* nodeNewVars(const char* data) 
-{
-    Node_t* node = nodeAlloc(TYPE_VAR, NULL, NULL);
-    nodeAssert(node);
-
-    node->data.var = strdup(data);
-    return node;
-}
-
-Node_t* nodeCopy(const Node_t* node)
-{
-	//nodeAssert(node);
-    if (!node) return NULL;
-
-    switch (node->type) 
+    size_t len = strlen(oper);
+    skipSpace(str);
+    if (strncmp(str->s + str->p, oper, len) == 0)
     {
-        case TYPE_OP:    return nodeNewOper(node->data.op, nodeCopy(node->left), nodeCopy(node->right)); 
-        case TYPE_CONST: return nodeNewElem(node->data.elem); 
-        case TYPE_VAR:   return nodeNewVars(node->data.var); 
+        str->p += len;
+        skipSpace(str);
+        return true;
     }
+    return false;
 }
 
-
-
-void nodeAssert(const Node_t* node)
+void skipSpace(Parse_t* str)
 {
-    assert(node);
-    assert(&node);
+    while(isspace(str->s[str->p]))
+        str->p++;
 }
 
-void nodeDestruct(Node_t* node) 
-{
-    if (!node) return ;
-
-    nodeDestruct(node->left);
-    nodeDestruct(node->right);
-
-    if (node->type == TYPE_VAR) free(node->data.var);
-    free(node);
-    
-}
 
 Node_t* getG(const char* arr, Parse_t* str)
 {
     str->s = arr;
     str->p = 0;
+    skipSpace(str);
     Node_t* val = getOp(str);
     if (str->s[str->p] != '$')
-        syntaxError();
+        syntaxError(str);
     str->p++;
     
     assert(val);
@@ -114,6 +51,7 @@ Node_t* getN(Parse_t* str)
     }
     
     Node_t* create_node = _NUM(val);
+    skipSpace(str);
     return create_node;
 }
 
@@ -124,12 +62,14 @@ Node_t* getV(Parse_t* str)
     
     if (sscanf(str->s + str->p, "%255[A-Za-z]%n", var, &offset) != 1)
     {
-        syntaxError();
+        syntaxError(str);
         return NULL;
     }
     str->p += offset;
     Node_t* node = _VAR(var);
     assert(node);
+
+    skipSpace(str);
     if (comparison(PARSE_DIFF, str)) return _DIFF(node);
 
     return node;
@@ -144,9 +84,8 @@ Node_t* getOp(Parse_t* str)
 
 Node_t* getIf(Parse_t* str)
 {
-    if (str->s[str->p] == '(')
+    if (comparison("(", str))
     {
-        str->p++;
         Node_t* val1 = getE(str);
 
         if (comparison(PARSE_EQL, str))
@@ -175,13 +114,14 @@ Node_t* getIf(Parse_t* str)
             val1 = _LES(val1, val3);
         }
         if (str->s[str->p] == ')')
-        {
+        {   
             str->p++;
+            skipSpace(str);
             Node_t* val2 = getA(str);
             return _IF(val1, val2);
         }
     }
-    syntaxError();
+    syntaxError(str);
     return NULL;
 }
 
@@ -233,11 +173,10 @@ Node_t* getT(Parse_t* str)
 Node_t* getD(Parse_t* str)
 {
     Node_t* val = getP(str);
-    Node_t* V;
+
     while (comparison(PARSE_DEG, str))
     {
-        Node_t* val2 = getP(str);
-        val = _DEG(val, val2);
+        val = _DEG(val, getP(str));
     }
     
     return val;
@@ -247,12 +186,12 @@ Node_t* getD(Parse_t* str)
 
 Node_t* getP(Parse_t* str)
 {
-    if (str->s[str->p] == '(')
-    {
-        str->p++;
+    if (comparison("(", str))
+    {   
         Node_t* node = getE(str);
-        if (str->s[str->p] != ')') syntaxError(); 
+        if (str->s[str->p] != ')') syntaxError(str); 
         str->p++;
+        skipSpace(str);
         
         if (comparison(PARSE_DIFF, str))
             return _DIFF(node);
@@ -265,7 +204,7 @@ Node_t* getP(Parse_t* str)
         return getV(str);
     if ('0' <= str->s[str->p] && str->s[str->p] <= '9')
         return getN(str); 
-    syntaxError();
+    syntaxError(str);
     return NULL;
 }
 
