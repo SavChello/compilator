@@ -18,11 +18,6 @@ bool comparison(const char* oper, Parse_t* str)
     return false;
 }
 
-void skipSpace(Parse_t* str)
-{
-    while(isspace(str->s[str->p]))
-        str->p++;
-}
 
 
 Node_t* getG(const char* arr, Parse_t* str)
@@ -69,6 +64,8 @@ Node_t* getV(Parse_t* str)
         return NULL;
     }
     str->p += offset;
+    
+
     Node_t* node = _VAR(var);
     assert(node);
 
@@ -93,18 +90,6 @@ Node_t* getIf(Parse_t* str)
 
         if (comparison(PARSE_EQL, str)) 
             val1 = _EQL(val1, getE(str));
-        
-        else if (comparison(PARSE_GR_EQL, str)) 
-            val1 = _G_EQL(val1, getE(str));
-        
-        else if (comparison(PARSE_LS_EQL, str))
-            val1 = _L_EQL(val1, getE(str));
-        
-        else if (comparison(PARSE_GREAT, str))
-            val1 = _GRT(val1, getE(str));
-        
-        else if (comparison(PARSE_LESS, str))
-            val1 = _LES(val1, getE(str));
         
         if (comparison(")", str))
             return _IF(val1, getA(str));

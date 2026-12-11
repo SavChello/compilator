@@ -14,10 +14,10 @@ const char* dumpOperations(Operations data)
         case OP_ASGN:   return PARSE_ASGN;
         case OP_IF:     return PARSE_IF;
         case OP_EQL:    return PARSE_EQL;
-        case OP_GR_EQL: return "&gt;=";
-        case OP_LS_EQL: return "&lt;=";  // HTML-сущности
-        case OP_GREAT:  return "&gt;";
-        case OP_LESS:   return "&lt;";
+    //    case OP_GR_EQL: return "&gt;=";
+    //    case OP_LS_EQL: return "&lt;=";  // HTML-сущности
+    //    case OP_GREAT:  return "&gt;";
+    //    case OP_LESS:   return "&lt;";
     }
 }
 
@@ -27,7 +27,7 @@ void nodeDumpInit(Node_t* node, FILE* graph)
 	nodeAssert(node);
     switch (node->type) 
     {
-        case TYPE_OP:    NODE_PRINT(node, "TYPE_OP",    "%s",  dumpOperations(node->data.op), graph); break;
+        case TYPE_OP:    NODE_PRINT(node, "TYPE_OP",    "%s",  optable[node->data.op].text, graph); break;
         case TYPE_CONST: NODE_PRINT(node, "TYPE_CONST", "%lg", node->data.elem, graph); break;
         case TYPE_VAR:   NODE_PRINT(node, "TYPE_VAR",   "%s",  node->data.var, graph); break;
     }

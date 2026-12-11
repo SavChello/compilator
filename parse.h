@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stddef.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
@@ -26,20 +27,30 @@ enum Types
 
 enum Operations 
 {
-    OP_ADD,      // сложение
+    OP_ADD = 0,      // сложение
     OP_SUB,      // вычитание
     OP_DIV,      // деление
     OP_MUL,      // умножение
     OP_SQRT,     // корень 
     OP_DEG,      // степень
     OP_DIFF,     // дифференцирование
-    OP_ASGN,     // присваивание
     OP_IF,       // если
     OP_EQL,      // сравнение  
-    OP_GR_EQL,   // больше равно
-    OP_LS_EQL,   // меньше равно
-    OP_GREAT,    // больше
-    OP_LESS      // меньше
+    OP_ASGN,     // присваивание
+    OP_LEFT_BR,
+    OP_RGHT_BR,
+    OP_DOLLAR,
+    OP_SIN,
+    OP_COS,
+    OP_TG,
+    OP_CTG,
+    OP_SH,
+    OP_CH,
+    //OP_GR_EQL,   // больше равно
+    //OP_LS_EQL,   // меньше равно
+    //OP_GREAT,    // больше
+    //OP_LESS,     // меньше
+    OP_UNKNOWN
 };
 
 struct Parse_t
@@ -65,24 +76,18 @@ struct Node_t
     Node_t* parent;
 };
 
+struct opEntry_t
+{
+    Operations  op;
+    const char* text;
+    size_t      len;
+};
 
-const char* const PARSE_IF       = "if";
-const char* const PARSE_EQL      = "==";
-const char* const PARSE_ADD      = "+";
-const char* const PARSE_SUB      = "-";
-const char* const PARSE_DIV      = "/";
-const char* const PARSE_MUL      = "*";
-const char* const PARSE_SQRT     = "SQRT";
-const char* const PARSE_DIFF     = "\'";
-const char* const PARSE_DEG      = "^";
-const char* const PARSE_ASGN     = "=";
-const char* const PARSE_GR_EQL   = ">=";
-const char* const PARSE_LS_EQL   = "<=";
-const char* const PARSE_GREAT    = ">";
-const char* const PARSE_LESS     = "<";
+extern const OpEntry optable[];
 
 
-#define MAX_SIZE 256
+
+const int MAX_SIZE = 256;
 #define NODE_PRINT(node, data_type, percent, data, graph)                                                   \
     fprintf(                                                                                                \
         graph,                                                                                              \
@@ -123,6 +128,12 @@ const char* const PARSE_LESS     = "<";
 
 
 void                 syntaxError    (const Parse_t* str);
+Node_t*              getLexems      (Parse_t* str);
+void                 skipComments   (Parse_t* str);
+void                 skipSpace      (Parse_t* str);
+Node_t               getVar         (Parse_t* str);
+Node_t               getConst       (Parse_t* str);
+Node_t               getOperation   (Parse_t* str);
 bool                 comparison     (const char* oper, Parse_t* parse);
 void                 skipSpace      (Parse_t* str);
 Node_t*              nodeAlloc      (Types type, Node_t* left, Node_t* right);
