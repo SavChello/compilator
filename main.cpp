@@ -4,13 +4,15 @@
 
 int main(int argc, char* argv[]) 
 {
-    Parse_t str;
-    str.s = NULL;
     if (argc != 2) return -fprintf(stderr, "No file\n");
+    Parse_t str = parseStrInit(argv[1]);
 
-    char* arr = strRead(argv[1]);
-    Node_t* node = getG(arr, &str);
-    Dump(node);
-    nodeDestruct(node);
+    Node_t* lexems = nodeLexems(&str);
+    Node_t* ast_tree = getG(lexems);
+    Dump(ast_tree);
+
+  
+    freeLexems(lexems);
+    nodeDestruct(ast_tree);
 }
 

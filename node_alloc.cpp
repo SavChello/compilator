@@ -57,7 +57,6 @@ Node_t* nodeCopy(const Node_t* node)
 void nodeAssert(const Node_t* node)
 {
     assert(node);
-    assert(&node);
 }
 
 void nodeDestruct(Node_t* node) 
@@ -76,8 +75,7 @@ char* strRead(const char* file_name)
 {
     char* buffer = nullptr; 
     FILE* file = fopen(file_name, "r");
-
-    assert(file);
+    if (!file) return NULL;
 
     struct stat file_info;
     fstat(fileno(file), &file_info);
@@ -90,4 +88,19 @@ char* strRead(const char* file_name)
     fclose(file);
 
     return buffer;
+}
+
+Parse_t parseStrInit(const char* file_name)
+{
+    Parse_t str;
+    
+    char* buf = strRead(file_name);
+    str.p = 0;
+    if (!buf) 
+    {
+        str.s = NULL;
+        return str;
+    }
+    str.s = buf;
+    return str;
 }

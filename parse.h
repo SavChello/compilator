@@ -1,3 +1,5 @@
+#pragma once
+
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -7,6 +9,8 @@
 #include <assert.h>
 #include <ctype.h>
 #include <sys/stat.h>
+
+#include "stack.h"
 
 typedef double elem_t;
 
@@ -27,13 +31,13 @@ enum Types
 
 enum Operations 
 {
-    OP_ADD = 0,      // сложение
+    OP_ADD = 0,  // сложение
     OP_SUB,      // вычитание
     OP_DIV,      // деление
     OP_MUL,      // умножение
     OP_SQRT,     // корень 
     OP_DEG,      // степень
-    OP_DIFF,     // дифференцирование
+    //OP_DIFF,     // дифференцирование
     OP_IF,       // если
     OP_EQL,      // сравнение  
     OP_ASGN,     // присваивание
@@ -46,10 +50,16 @@ enum Operations
     OP_CTG,
     OP_SH,
     OP_CH,
-    //OP_GR_EQL,   // больше равно
-    //OP_LS_EQL,   // меньше равно
-    //OP_GREAT,    // больше
-    //OP_LESS,     // меньше
+    OP_GR_EQL,   // больше равно
+    OP_LS_EQL,   // меньше равно
+    OP_GREAT,    // больше
+    OP_LESS,     // меньше
+    OP_L_FIG_BR, // {
+    OP_R_FIG_BR, // }
+    OP_STMT,     // ;
+    OP_FUNC,
+    OP_PARM,
+    OP_COMMA,
     OP_UNKNOWN
 };
 
@@ -83,7 +93,9 @@ struct opEntry_t
     size_t      len;
 };
 
-extern const OpEntry optable[];
+extern const opEntry_t optable[];
+
+
 
 
 
@@ -102,6 +114,9 @@ const int MAX_SIZE = 256;
         (void*)node->left, (void*)node->right                                                               \
     )
 
+#define CMP(oper) (lexem[*i].type == TYPE_OP && lexem[*i].data.op == oper)
+#define SYNTAX_ERROR  syntaxError_i(*i); \
+                     return NULL
 
 #define _ASGN(L, R)  nodeNewOper(OP_ASGN, L, R)
 #define _EQL(L, R)   nodeNewOper(OP_EQL, L, R)
@@ -117,6 +132,9 @@ const int MAX_SIZE = 256;
 #define _SQRT(R)     nodeNewOper(OP_SQRT, NULL, R)
 #define _DEG(L, R)   nodeNewOper(OP_DEG, L, R)
 #define _DIFF(L)     nodeNewOper(OP_DIFF, L, NULL)
+#define _STMT(L, R)  nodeNewOper(OP_STMT, L, R)
+#define _FUNC(L, R)  nodeNewOper(OP_FUNC, L, R)
+#define _PARM(L, R)  nodeNewOper(OP_PARM, L, R)
 
 #define _NUM(N)      nodeNewElem(N)
 #define _VAR(X)      nodeNewVars(X)
@@ -128,22 +146,26 @@ const int MAX_SIZE = 256;
 
 
 void                 syntaxError    (const Parse_t* str);
-Node_t*              getLexems      (Parse_t* str);
+void                 syntaxError_i  (int i);
+Node_t*              nodeLexems     (Parse_t* str);
 void                 skipComments   (Parse_t* str);
 void                 skipSpace      (Parse_t* str);
-Node_t               getVar         (Parse_t* str);
-Node_t               getConst       (Parse_t* str);
-Node_t               getOperation   (Parse_t* str);
-bool                 comparison     (const char* oper, Parse_t* parse);
-void                 skipSpace      (Parse_t* str);
+int                  checkVarOp     (const char* var);
+Node_t               nodeNull       ();
+Node_t               nodeVar        (Parse_t* str);
+Node_t               nodeConst      (Parse_t* str);
+Node_t               nodeOperation  (Parse_t* str);
+Node_t*              freeLexems     (Node_t* lexems);
+bool                 comparison_op  (Operations oper, Node_t* lexem, int* i);
+void                 skipSpace      (Node_t* lexem, int* i);
 Node_t*              nodeAlloc      (Types type, Node_t* left, Node_t* right);
 Node_t*              nodeNewOper    (Operations data, Node_t* left, Node_t* right);
 Node_t*              nodeNewElem    (elem_t data);
 Node_t*              nodeNewVars    (const char* data);
 Node_t*              nodeCopy       (const Node_t* node);
-const char*          dumpOperations (Operations data);
 void                 nodeAssert     (const Node_t* node);
 char*                strRead        (const char* file_name);
+Parse_t              parseStrInit   (const char* file_name);
 void                 nodeDestruct   (Node_t* node);
 void                 nodeDumpInit   (Node_t* node, FILE* graph);
 void                 nodeDumpLink   (Node_t* node, FILE* graph);
@@ -151,13 +173,16 @@ void                 Dump           (Node_t* node);
 void                 nodeText       (Node_t* node, const char* filename);
 void                 nodePrint      (Node_t* node, FILE* file);
 
-Node_t*              getG           (const char* arr, Parse_t* str);
-Node_t*              getN           (Parse_t* str);
-Node_t*              getV           (Parse_t* str);
-Node_t*              getOp          (Parse_t* str);
-Node_t*              getIf          (Parse_t* str);
-Node_t*              getA           (Parse_t* str);
-Node_t*              getE           (Parse_t* str);
-Node_t*              getT           (Parse_t* str);
-Node_t*              getD           (Parse_t* str);
-Node_t*              getP           (Parse_t* str);
+Node_t*              getG           (Node_t* lexem);
+Node_t*              getN           (Node_t* lexem, int* i);
+Node_t*              getV           (Node_t* lexem, int* i);
+Node_t*              getSeq         (Node_t* lexem, int* i);
+Node_t*              getOp          (Node_t* lexem, int* i);
+Node_t*              getParms       (Node_t* lexem, int* i);
+Node_t*              getFunc        (Node_t* lexem, int* i);
+Node_t*              getIf          (Node_t* lexem, int* i);
+Node_t*              getA           (Node_t* lexem, int* i);
+Node_t*              getE           (Node_t* lexem, int* i);
+Node_t*              getT           (Node_t* lexem, int* i);
+Node_t*              getD           (Node_t* lexem, int* i);
+Node_t*              getP           (Node_t* lexem, int* i);
