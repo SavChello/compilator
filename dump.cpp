@@ -58,3 +58,4 @@ void Dump(Node_t* node)
     fclose(graph);
     system("dot -Tpng graph.dot -o graph_dump.png");
 }
+

@@ -9,7 +9,7 @@ const opEntry_t optable[] =
     { OP_MUL,      "*",       1 },
     { OP_SQRT,     "SQRT",    4 },
     { OP_DEG,      "^",       1 },
-    //{ OP_DIFF,   "\'",      1 },
+    { OP_DIFF,     "\'",      1 },
     { OP_IF,       "if",      2 },
     { OP_EQL,      "==",      2 },
     { OP_ASGN,     "=",       1 },
@@ -30,7 +30,9 @@ const opEntry_t optable[] =
     { OP_R_FIG_BR, "}",       1 },
     { OP_STMT,     ";",       1 },
     { OP_FUNC,     "func",    4 },
-    { OP_PARM,    "param",    5 },
+    { OP_PARM,     "param",   5 },
     { OP_COMMA,    ",",       1 },
+    { OP_CALL,     "call",    4 },
+    { OP_RTRN,     "return",  6 },
     { OP_UNKNOWN,  NULL,      0 }
 };

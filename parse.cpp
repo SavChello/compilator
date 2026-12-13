@@ -7,6 +7,19 @@ void syntaxError_i(int i)
     printf("Parse Syntax Error at pos %d\n", i);
 }
 
+Operations checkMathFunc(Operations oper)
+{
+    if (oper == OP_SIN ||
+        oper == OP_COS ||
+        oper == OP_TG  ||
+        oper == OP_CTG ||
+        oper == OP_SH  ||
+        oper == OP_CH  ||
+        oper == OP_SQRT)
+        return oper;
+    return OP_UNKNOWN;
+}
+
 
 bool comparison_op(Operations oper, Node_t* lexem, int* i)
 {   
@@ -27,6 +40,7 @@ Node_t* getG(Node_t* lexem)
         syntaxError_i(i);
     
     assert(val);
+    val = nodeCount(val);
     return val;
 }
 
@@ -35,7 +49,6 @@ Node_t* getN(Node_t* lexem, int* i)
 {
     Node_t* create_node = _NUM(lexem[*i].data.elem);
     (*i)++;
-    //if (comparison(PARSE_DIFF, str)) return _DIFF(node);
     return create_node;
 }
 
@@ -43,7 +56,6 @@ Node_t* getV(Node_t* lexem, int* i)
 {
     Node_t* node = _VAR(lexem[*i].data.var);
     (*i)++;
-    //if (comparison(PARSE_DIFF, str)) return _DIFF(node);
     return node;
 }
 
@@ -52,12 +64,16 @@ Node_t* getSeq(Node_t* lexem, int* i)
     if (!(CMP(OP_DOLLAR) || CMP(OP_R_FIG_BR) || CMP(OP_UNKNOWN)))
     {
         Node_t* left_op = getOp(lexem, i);
+        if (!left_op)
+            return NULL;
 
-        if (CMP(OP_DOLLAR) || CMP(OP_R_FIG_BR))
+        if ((CMP(OP_DOLLAR) || CMP(OP_R_FIG_BR)))
             return _STMT(left_op, NULL);
         
         Node_t* right_op = getSeq(lexem, i);
-        return _STMT(left_op, right_op);
+
+        if (right_op) 
+            return _STMT(left_op, right_op);
     }
     return NULL;
 }
@@ -68,7 +84,7 @@ Node_t* getOp(Node_t* lexem, int* i)
     {
         Node_t* node = getSeq(lexem, i);
         
-        if (!comparison_op(OP_R_FIG_BR, lexem, i) || !node) {SYNTAX_ERROR;}
+        if (!comparison_op(OP_R_FIG_BR, lexem, i) || !node) SYNTAX_ERROR;
         return node;
     }
     if (comparison_op(OP_FUNC, lexem, i)) 
@@ -77,16 +93,31 @@ Node_t* getOp(Node_t* lexem, int* i)
     if (comparison_op(OP_IF, lexem, i)) 
         return getIf(lexem, i);
 
+    if (comparison_op(OP_RTRN, lexem, i))
+        return getRtrn(lexem, i);
+
     return getA(lexem, i);
 }
 
-Node_t* getParms(Node_t* lexem, int* i)
+
+Node_t* getRtrn(Node_t* lexem, int* i)
 {
-    if (lexem[*i].type != TYPE_VAR) {SYNTAX_ERROR;}
+    Node_t* node = getE(lexem, i);
+
+    if (comparison_op(OP_STMT, lexem, i))
+        return _RTRN(node);
+
+    SYNTAX_ERROR;
+}
+
+Node_t* getFuncParms(Node_t* lexem, int* i)
+{
+    if (lexem[*i].type != TYPE_VAR) SYNTAX_ERROR;
     Node_t* arg = getV(lexem, i);
+
     if (comparison_op(OP_COMMA, lexem, i))
     {
-        Node_t* next = getParms(lexem, i);
+        Node_t* next = getFuncParms(lexem, i);
         if (!next) return NULL;
         return _PARM(arg, next);
     }
@@ -95,13 +126,12 @@ Node_t* getParms(Node_t* lexem, int* i)
 
 Node_t* getFunc(Node_t* lexem, int* i)
 {
-    if (lexem[*i].type != TYPE_VAR) {SYNTAX_ERROR;}
-
+    if (lexem[*i].type != TYPE_VAR) SYNTAX_ERROR;
     Node_t* name = getV(lexem, i);
 
     if (comparison_op(OP_PARM, lexem, i))
     {
-        Node_t* params = getParms(lexem, i);
+        Node_t* params = getFuncParms(lexem, i);
         if (!params) return NULL;
 
         name->left = params;
@@ -110,7 +140,7 @@ Node_t* getFunc(Node_t* lexem, int* i)
     if (comparison_op(OP_L_FIG_BR, lexem, i))
     {
         Node_t* body = getSeq(lexem, i);
-        if (!comparison_op(OP_R_FIG_BR, lexem, i) || !body) {SYNTAX_ERROR;}
+        if (!comparison_op(OP_R_FIG_BR, lexem, i) || !body) SYNTAX_ERROR;
         return _FUNC(name, body);
     }
     SYNTAX_ERROR;
@@ -127,6 +157,53 @@ Node_t* getIf(Node_t* lexem, int* i)
         
         if (comparison_op(OP_RGHT_BR, lexem, i))
             return _IF(val1, getOp(lexem, i));
+    }
+    SYNTAX_ERROR;
+}
+
+Node_t* getCallParms(Node_t* lexem, int* i)
+{
+    Node_t* arg = getE(lexem, i);
+
+    if (comparison_op(OP_COMMA, lexem, i))
+    {
+        Node_t* next = getCallParms(lexem, i);
+        if (!next) return NULL;
+        return _PARM(arg, next);
+    }
+    return _PARM(arg, NULL);
+}
+
+Node_t* getCall(Node_t* lexem, int* i)
+{
+    if (lexem[*i].type != TYPE_VAR) SYNTAX_ERROR;
+    Node_t* name = getV(lexem, i);
+    Node_t* params = NULL;
+
+    if (comparison_op(OP_LEFT_BR, lexem, i))
+    {
+        if (!CMP(OP_RGHT_BR))
+        {
+            params = getCallParms(lexem, i);
+            if (!params) SYNTAX_ERROR;
+        }
+
+        if (!comparison_op(OP_RGHT_BR, lexem, i)) SYNTAX_ERROR;
+        return _CALL(name, params);
+    }
+
+    SYNTAX_ERROR;
+}
+
+Node_t* getMath(Node_t* lexem, int* i, Operations oper)
+{
+    (*i)++;
+    if (comparison_op(OP_LEFT_BR, lexem, i))
+    {
+        Node_t* node = getE(lexem, i);
+        if (!comparison_op(OP_RGHT_BR, lexem, i)) SYNTAX_ERROR;
+
+        return nodeNewOper(oper, NULL, node);
     }
     SYNTAX_ERROR;
 }
@@ -185,19 +262,22 @@ Node_t* getD(Node_t* lexem, int* i)
     return val;
 }
 
-
-
 Node_t* getP(Node_t* lexem, int* i)
 {
     if (comparison_op(OP_LEFT_BR, lexem, i))
     {   
         Node_t* node = getE(lexem, i);
-        if (!comparison_op(OP_RGHT_BR, lexem, i)) {SYNTAX_ERROR;}
+        if (!comparison_op(OP_RGHT_BR, lexem, i)) SYNTAX_ERROR;
         
-        //if (comparison(PARSE_DIFF, str)) return _DIFF(node);
-        
+        if (comparison_op(OP_DIFF, lexem, i)) return _DIFF(node);
         return node;
     }
+    if (comparison_op(OP_CALL, lexem, i))
+        return getCall(lexem, i);
+
+    if (lexem[*i].type == TYPE_OP && 
+        checkMathFunc(lexem[*i].data.op) != OP_UNKNOWN)
+        return getMath(lexem, i, lexem[*i].data.op);
     
     if (lexem[*i].type == TYPE_VAR)
         return getV(lexem, i);

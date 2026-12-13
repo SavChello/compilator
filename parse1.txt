@@ -1,17 +1,23 @@
 n = 100;
 maboy = 9-20;
-sinuss = 13;
+sinus = 13;
+x = (sin(13- maboy   ^  5))' - cos (1488 * (30-30  ));
 
-func ahhahhah param a, b, c
+func ahaha param a, b, c
 {
     huy = 52;
+    return (sin(huy) - 47);
 }
 func lolmoped 
 {
     eheheheee = 6666    -    555;
-    /* mopeeeeeeeeed  sin cos sinus   */
+    return 6*  eheheheee;
+    /* mopeeeeeeeeed  sin cos sinus   
+
+    */
 }
-if (14 +( maboy ^ 3 - 148)*88 == k) n = 99  ;
+
+if (14 +( maboy ^ 3 - 148)*88 == k) 
 {
     nia= 18 ;
     saveliy = ayob    ;
@@ -19,4 +25,9 @@ if (14 +( maboy ^ 3 - 148)*88 == k) n = 99  ;
     sinuss=pinus+99;
 }
 /*aaaaa lol*/
+
+c = call lolmoped ();
+y = 5 + call ahaha(2, 2, 2);
+
+looooool = (sin(x ^ 5)*cos(55*x - SQRT(x)))';
 $

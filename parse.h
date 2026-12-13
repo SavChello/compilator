@@ -37,7 +37,7 @@ enum Operations
     OP_MUL,      // умножение
     OP_SQRT,     // корень 
     OP_DEG,      // степень
-    //OP_DIFF,     // дифференцирование
+    OP_DIFF,     // дифференцирование
     OP_IF,       // если
     OP_EQL,      // сравнение  
     OP_ASGN,     // присваивание
@@ -60,6 +60,8 @@ enum Operations
     OP_FUNC,
     OP_PARM,
     OP_COMMA,
+    OP_CALL,
+    OP_RTRN,
     OP_UNKNOWN
 };
 
@@ -114,9 +116,12 @@ const int MAX_SIZE = 256;
         (void*)node->left, (void*)node->right                                                               \
     )
 
-#define CMP(oper) (lexem[*i].type == TYPE_OP && lexem[*i].data.op == oper)
-#define SYNTAX_ERROR  syntaxError_i(*i); \
-                     return NULL
+#define CMP(oper)        (lexem[*i].type == TYPE_OP && lexem[*i].data.op == oper)
+#define CMP_LEFT_CNST(x) ((*node)->left->data.elem == x && (*node)->left->type == TYPE_CONST)
+#define CMP_RGHT_CNST(x) ((*node)->right->data.elem == x && (*node)->right->type == TYPE_CONST)
+
+
+#define SYNTAX_ERROR   do { syntaxError_i(*i); return NULL; } while(0)
 
 #define _ASGN(L, R)  nodeNewOper(OP_ASGN, L, R)
 #define _EQL(L, R)   nodeNewOper(OP_EQL, L, R)
@@ -132,9 +137,15 @@ const int MAX_SIZE = 256;
 #define _SQRT(R)     nodeNewOper(OP_SQRT, NULL, R)
 #define _DEG(L, R)   nodeNewOper(OP_DEG, L, R)
 #define _DIFF(L)     nodeNewOper(OP_DIFF, L, NULL)
+#define _SIN(R)      nodeNewOper(OP_SIN, NULL, R)
+#define _COS(R)      nodeNewOper(OP_COS, NULL, R)
+#define _TG(R)       nodeNewOper(OP_TG, NULL, R)
+#define _CTG(R)      nodeNewOper(OP_CTG, NULL, R)
+#define _RTRN(R)     nodeNewOper(OP_RTRN, NULL, R)
 #define _STMT(L, R)  nodeNewOper(OP_STMT, L, R)
 #define _FUNC(L, R)  nodeNewOper(OP_FUNC, L, R)
 #define _PARM(L, R)  nodeNewOper(OP_PARM, L, R)
+#define _CALL(L, R)  nodeNewOper(OP_PARM, L, R)
 
 #define _NUM(N)      nodeNewElem(N)
 #define _VAR(X)      nodeNewVars(X)
@@ -172,15 +183,43 @@ void                 nodeDumpLink   (Node_t* node, FILE* graph);
 void                 Dump           (Node_t* node);
 void                 nodeText       (Node_t* node, const char* filename);
 void                 nodePrint      (Node_t* node, FILE* file);
+Operations           checkMathFunc  (Operations oper);
+Node_t*              diff           (Node_t* node);
+bool                 nodeConvConsts (Node_t** node);
+bool                 nodeConvNeutral(Node_t** node);
+int                  nodeConv       (Node_t** node);
+Node_t*              nodeCount      (Node_t* node);
+bool                 isConst        (const Node_t* node, double value);
+void                 replaceNode    (Node_t** node, Node_t* new_node);
+void                 takeLeft       (Node_t** node);
+void                 takeRight      (Node_t** node);
+bool                 checkMul1      (Node_t** node);
+bool                 checkAdd0      (Node_t** node);
+bool                 checkSub0      (Node_t** node);
+bool                 checkDeg1      (Node_t** node);
+bool                 checkMul0      (Node_t** node);
+bool                 checkDeg0      (Node_t** node);
+Operations           checkBufferOp  (const char* buffer);
+bool                 checkBufferNum (const char* buffer, double* val);
+Node_t*              nodeASTAlloc   (const char* buffer);
+Node_t*              nodeASTCreate  (const char** ptr);
+void                 nodeTextReturn (Node_t* node, const char* filename);
+void                 nodePrint      (Node_t* node, FILE* file);
+
+
 
 Node_t*              getG           (Node_t* lexem);
 Node_t*              getN           (Node_t* lexem, int* i);
 Node_t*              getV           (Node_t* lexem, int* i);
 Node_t*              getSeq         (Node_t* lexem, int* i);
 Node_t*              getOp          (Node_t* lexem, int* i);
-Node_t*              getParms       (Node_t* lexem, int* i);
+Node_t*              getCallParms   (Node_t* lexem, int* i);
+Node_t*              getFuncParms   (Node_t* lexem, int* i);
+Node_t*              getRtrn        (Node_t* lexem, int* i);
 Node_t*              getFunc        (Node_t* lexem, int* i);
 Node_t*              getIf          (Node_t* lexem, int* i);
+Node_t*              getCall        (Node_t* lexem, int* i);
+Node_t*              getMath        (Node_t* lexem, int* i, Operations oper);
 Node_t*              getA           (Node_t* lexem, int* i);
 Node_t*              getE           (Node_t* lexem, int* i);
 Node_t*              getT           (Node_t* lexem, int* i);

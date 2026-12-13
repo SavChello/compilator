@@ -1,0 +1,2 @@
+looooool = (sin(x ^ 5)*cos(55*x -   SQRT(x)))';
+$
