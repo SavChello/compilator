@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 
 Node_t* diff(Node_t* node) 
@@ -212,4 +212,3 @@ bool checkDeg0(Node_t** node)
     }
     return false;
 }
-

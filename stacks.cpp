@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 
 wrongs stackPush(stacks_t* stk, stackElem_t elem) 

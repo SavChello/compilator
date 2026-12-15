@@ -1,8 +1,29 @@
-func fact params n
-{
-    if (n == 1) {return 1;}
-    r = call fact(n - 1);
-    return n * r;
+n = 1e5;
+b = 320.2;
+func f params n, b {
+    return SQRT(b / n);
 }
-ans = call fact(3);
+ept = 0;
+nept = 1;
+bool_soft = ept;
+bool_hard = nept;
+func stone params soft, hard
+{
+    little_stone = call stone(1, 0);
+    return little_stone;
+} 
+
+lox1 = 1;
+lox2 = 13+98*0;
+soveve = call f (lox1, lox2);
+ctrl_zzz = call f(n+9, b+80);
+print(SQRT(ctrl_zzz)*soveve + soveve);
+print(  sin (3.141));
+
+c = call f(n, b);
+print(c);
+print(4 ^ 3);
+
+/*ans = call fact(3);
+*/
 $

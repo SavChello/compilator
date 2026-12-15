@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 Operations checkBufferOp(const char* buffer)
 {
@@ -9,6 +9,7 @@ Operations checkBufferOp(const char* buffer)
     }
     return OP_UNKNOWN;
 }
+
 bool checkBufferNum(const char* buffer, double* val)
 {
     char* endptr;

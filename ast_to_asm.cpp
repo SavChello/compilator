@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 
 
@@ -25,8 +25,8 @@ size_t getVarAddr(RAM_t* ram, const char* var)
         if (strcmp(ram->data[i], var) == 0)
             return i;
     }
-    if (ram->size >= max_ram) assert(0);
-    if (ram->size < max_ram)    
+    if (ram->size >= MAX_RAM) assert(0);
+    if (ram->size < MAX_RAM)    
         ram->data[ram->size] = strdup(var);
     ram->size++;
     return ram->size - 1;
@@ -35,7 +35,7 @@ size_t getVarAddr(RAM_t* ram, const char* var)
 void astExpr(Node_t* ast, FILE* file, RAM_t* ram)
 {
     if (!ast) return ;  
-    collectVars(ast, ram);
+    
     switch (ast->type)
     {
         case TYPE_OP:    
@@ -45,22 +45,38 @@ void astExpr(Node_t* ast, FILE* file, RAM_t* ram)
                 case OP_SUB:
                 case OP_MUL:
                 case OP_DIV:
-                              astMathOpers(ast, file, ram); break;
-                case OP_SQRT: astSQRT(ast, file, ram);      break;
-                case OP_STMT: astSTMT(ast, file, ram);      break;
-                case OP_ASGN: astASGN(ast, file, ram);      break;
-                case OP_IF:   astIF(ast, file, ram);        break;
-                case OP_FUNC: astFUNC(ast, file, ram);      break;
-                case OP_PARM: astPARM(ast, file, ram);      break;
-                case OP_RTRN: astRTRN(ast, file, ram);      break;
-                case OP_CALL: astCALL(ast, file, ram);      break;
+                case OP_DEG:
+                              astMathOpers(ast, file, ram);  break;
+                case OP_SQRT:
+                case OP_PRINT:
+                case OP_SIN:
+                case OP_COS:
+                case OP_TG:
+                case OP_CTG:
+                case OP_SH:
+                case OP_CH:
+                              astFUNCS_in_br(ast, file, ram); break;
+                case OP_STMT: astSTMT(ast, file, ram);       break;
+                case OP_ASGN: astASGN(ast, file, ram);       break;
+                case OP_IF:   astIF(ast, file, ram);         break;
+                case OP_FUNC: astFUNC(ast, file, ram);       break;
+                case OP_PARM: astPARM(ast, file, ram);       break;
+                case OP_RTRN: astRTRN(ast, file, ram);       break;
+                case OP_CALL: astCALL(ast, file, ram);       break;
 
             } break;
         case TYPE_CONST: fprintf(file, "PUSH %lg\n", ast->data.elem); break;
-        case TYPE_VAR:   fprintf(file, "PUSH [BP + %zu] ; %s\n", getVarAddr(ram, ast->data.var), ast->data.var); break;
+        case TYPE_VAR:   astVAR(ast, file, ram); break;
     }
 
 
+}
+
+void astVAR(Node_t* ast, FILE* file, RAM_t* ram)
+{
+    size_t n = getVarAddr(ram, ast->data.var);
+    fprintf(file, "PUSH BP\nPUSH %zu\nADD\nPOP BX\n"
+                  "PUSHm BX\n", n);
 }
 
 void astMathOpers(Node_t* ast, FILE* file, RAM_t* ram)
@@ -71,7 +87,7 @@ void astMathOpers(Node_t* ast, FILE* file, RAM_t* ram)
     fprintf(file, "%s\n", asmtable[ast->data.op].text);
 }
 
-void astSQRT(Node_t* ast, FILE* file, RAM_t* ram)
+void astFUNCS_in_br(Node_t* ast, FILE* file, RAM_t* ram)
 {
     if (ast->right) astExpr(ast->right, file, ram);
 
@@ -87,7 +103,10 @@ void astSTMT(Node_t* ast, FILE* file, RAM_t* ram)
 void astASGN(Node_t* ast, FILE* file, RAM_t* ram)
 {
     if (ast->right) astExpr(ast->right, file, ram);
-    fprintf(file, "POP [BP + %zu]\n", getVarAddr(ram, ast->left->data.var)); 
+
+    size_t n = getVarAddr(ram, ast->left->data.var);
+    fprintf(file, "PUSH BP\nPUSH %zu\nADD\nPOP BX\n"
+                  "POPm BX\n", n);
 }
 
 void astIF(Node_t* ast, FILE* file, RAM_t* ram)
@@ -179,7 +198,11 @@ void emitFuncParams(Node_t* parm, FILE* file, RAM_t* ram)
 {
     if (!parm) return ;
     emitFuncParams(parm->right, file, ram);
-    fprintf(file, "POP [BP + %zu] ; %s\n", getVarAddr(ram, parm->left->data.var), parm->left->data.var);
+
+    size_t n = getVarAddr(ram, parm->left->data.var);
+    fprintf(file, "PUSH BP\nPUSH %zu\nADD\nPOP BP\n"
+                  "POPm BP\n"
+                  "PUSH BP\nPUSH %zu\nSUB\nPOP BP\n", n, n);
 }
 
 void emitCallArgs(Node_t* parm, FILE* file, RAM_t* ram)
@@ -188,6 +211,5 @@ void emitCallArgs(Node_t* parm, FILE* file, RAM_t* ram)
     astExpr(parm->left, file, ram);
     emitCallArgs(parm->right, file, ram);
 }
-
 
 

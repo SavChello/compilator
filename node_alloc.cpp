@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 Node_t* nodeAlloc(Types type, Node_t* left, Node_t* right)  
 {

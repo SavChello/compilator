@@ -36,21 +36,22 @@ enum Operations
     OP_SUB,      // вычитание
     OP_DIV,      // деление
     OP_MUL,      // умножение
+    OP_DEG,
     OP_SQRT,     // корень 
-    OP_DEG,      // степень
-    OP_DIFF,     // дифференцирование
-    OP_IF,       // если
-    OP_EQL,      // сравнение  
-    OP_ASGN,     // присваивание
-    OP_LEFT_BR,
-    OP_RGHT_BR,
-    OP_DOLLAR,
+    OP_PRINT,
     OP_SIN,
     OP_COS,
     OP_TG,
     OP_CTG,
     OP_SH,
-    OP_CH,
+    OP_CH,      
+    OP_DIFF,     
+    OP_IF,     
+    OP_EQL,       
+    OP_ASGN,   
+    OP_LEFT_BR,
+    OP_RGHT_BR,
+    OP_DOLLAR,
     OP_GR_EQL,   // больше равно
     OP_LS_EQL,   // меньше равно
     OP_GREAT,    // больше
@@ -72,6 +73,8 @@ struct Parse_t
     int p;
 };
 
+
+
 union val_t 
 {
     Operations op;
@@ -88,6 +91,8 @@ struct Node_t
     Node_t* right;
     Node_t* parent;
 };
+
+
 
 struct opEntry_t
 {
@@ -124,11 +129,10 @@ const int MAX_SIZE = 256;
         (void*)node->left, (void*)node->right                                                               \
     )
 
-#define REDIRECT_ADR(num) do { *(cpu->byte_cod) = (num); (cpu->byte_cod)++; (*count)++; } while(0)
 #define CMP_LXM(oper)     (lexem[*i].type == TYPE_OP && lexem[*i].data.op == oper)
-
 #define SYNTAX_ERROR      do { syntaxError_i(*i); return NULL; } while(0)
 
+// FIXME: rename -> ASGN_()
 #define _ASGN(L, R)  nodeNewOper(OP_ASGN, L, R)
 #define _EQL(L, R)   nodeNewOper(OP_EQL, L, R)
 #define _G_EQL(L, R) nodeNewOper(OP_GR_EQL, L, R)
@@ -213,16 +217,16 @@ void                 nodeTextReturn (Node_t* node, const char* filename);
 void                 nodePrint      (Node_t* node, FILE* file);
 RAM_t                astToAsm       (Node_t* ast, const char* file_name);
 size_t               getVarAddr     (RAM_t* ram, const char* var);
-int                  cutIndexAsm    (CPU* cpu, char* buffer, size_t count_chars);
-void                 redirectInt    (double num, CPU* cpu, int* count);
-void                 redirectReg    (char* arg, CPU* cpu, int* count);
-void                 redirectAdr    (AsmFuncs num, CPU* cpu, int* count);
+int                  cutIndexAsm    (SPU* spu, char* buffer, size_t count_chars);
+void                 redirectInt    (double num, SPU* spu, int* count);
+void                 redirectReg    (char* arg, SPU* spu, int* count);
+void                 redirectAdr    (AsmFuncs num, SPU* spu, int* count);
 void                 astExpr        (Node_t* ast, FILE* file, RAM_t* ram);
 void                 collectVars    (Node_t* ast, RAM_t* ram);
 void                 emitFuncParams (Node_t* parm, FILE* file, RAM_t* ram);
 void                 emitCallArgs   (Node_t* parm, FILE* file, RAM_t* ram);
 void                 astMathOpers   (Node_t* ast, FILE* file, RAM_t* ram);
-void                 astSQRT        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astFUNCS_in_br (Node_t* ast, FILE* file, RAM_t* ram);
 void                 astSTMT        (Node_t* ast, FILE* file, RAM_t* ram);
 void                 astASGN        (Node_t* ast, FILE* file, RAM_t* ram);
 void                 astIF          (Node_t* ast, FILE* file, RAM_t* ram);
@@ -230,7 +234,9 @@ void                 astFUNC        (Node_t* ast, FILE* file, RAM_t* ram);
 void                 astPARM        (Node_t* ast, FILE* file, RAM_t* ram);
 void                 astRTRN        (Node_t* ast, FILE* file, RAM_t* ram);
 void                 astCALL        (Node_t* ast, FILE* file, RAM_t* ram);
-
+AsmFuncs             asmFuncRet     (const char* func);
+void                 astVAR         (Node_t* ast, FILE* file, RAM_t* ram);
+int                  getLabelIndex  (SPU* spu, const char* name);
 
 Node_t*              getG           (Node_t* lexem);
 Node_t*              getN           (Node_t* lexem, int* i);

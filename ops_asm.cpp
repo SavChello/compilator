@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 const asmEntry_t asmtable[] =
 {
@@ -6,10 +6,17 @@ const asmEntry_t asmtable[] =
     { ASM_SUB,     "SUB",   3 },
     { ASM_DIV,     "DIV",   3 },
     { ASM_MUT,     "MUT",   3 },
+    { ASM_DEG,     "DEG",   3 },
     { ASM_SQRT,    "SQRT",  4 },
+    { ASM_OUT,     "OUT",   3 },
+    { ASM_SIN,     "SIN",   3 },
+    { ASM_COS,     "COS",   3 },
+    { ASM_TG,      "TG",    2 },
+    { ASM_CTG,     "CTG",   3 },
+    { ASM_SH,      "SH",    2 },
+    { ASM_CH,      "CH",    2 },
     { ASM_HLT,     "HLT",   3 },
     { ASM_PUSH,    "PUSH",  4 },
-    { ASM_OUT,     "OUT",   3 },
     { ASM_POP,     "POP",   3 },
     { ASM_PUSHr,   "PUSH",  4 },
     { ASM_JMP,     "JMP",   3 },

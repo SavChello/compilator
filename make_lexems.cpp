@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 void syntaxError(const Parse_t* str)
 {
@@ -9,7 +9,8 @@ Node_t* nodeLexems(Parse_t* str)
 {
     Node_t* tokens = (Node_t*) calloc(MAX_SIZE, sizeof(Node_t));
     if (!tokens) return NULL;
-
+    //assert(str && tokens);
+    
     Node_t node = nodeNull();
     int i = 0;
 
@@ -84,7 +85,7 @@ Node_t nodeVar(Parse_t* str)
     char var[256] = {};
     int offset = 0;
     
-    if (sscanf(str->s + str->p, "%255[A-Za-z]%n", var, &offset) != 1)
+    if (sscanf(str->s + str->p, "%255[A-Za-z0-9_]%n", var, &offset) != 1)
     {
         syntaxError(str);
         return nodeNull();
@@ -112,12 +113,9 @@ Node_t nodeVar(Parse_t* str)
 
 Node_t nodeConst(Parse_t* str) 
 {
-    int val = 0;
-    while ('0' <= str->s[str->p] && str->s[str->p] <= '9') 
-    {
-        val = val * 10 + str->s[str->p] - '0';
-        str->p++;
-    }
+    char* end = NULL;
+    double val = strtod(str->s + str->p, &end);
+    str->p = end - str->s;
 
     Node_t node = {};
     node.type = TYPE_CONST;

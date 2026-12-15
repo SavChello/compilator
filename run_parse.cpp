@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 
 
@@ -9,13 +9,14 @@ void syntaxError_i(int i)
 
 Operations checkMathFunc(Operations oper)
 {
-    if (oper == OP_SIN ||
-        oper == OP_COS ||
-        oper == OP_TG  ||
-        oper == OP_CTG ||
-        oper == OP_SH  ||
-        oper == OP_CH  ||
-        oper == OP_SQRT)
+    if (oper == OP_SIN  ||
+        oper == OP_COS  ||
+        oper == OP_TG   ||
+        oper == OP_CTG  ||
+        oper == OP_SH   ||
+        oper == OP_CH   ||
+        oper == OP_SQRT ||
+        oper == OP_PRINT)
         return oper;
     return OP_UNKNOWN;
 }
@@ -39,7 +40,7 @@ Node_t* getG(Node_t* lexem)
     if (!comparison_op(OP_DOLLAR, lexem, &i))
         syntaxError_i(i);
     
-    assert(val);
+    assert(val);//TODO: assert on null file
     val = nodeCount(val);
     return val;
 }
@@ -287,4 +288,3 @@ Node_t* getP(Node_t* lexem, int* i)
     
     SYNTAX_ERROR;
 }
-

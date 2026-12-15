@@ -11,7 +11,7 @@ func ahaha param a, b, c
 func lolmoped 
 {
     eheheheee = 6666    -    555;
-    return 6*  eheheheee;
+    return eheheheee*6;
     /* mopeeeeeeeeed  sin cos sinus   
 
     */
@@ -28,6 +28,8 @@ if (14 +( maboy ^ 3 - 148)*88 == k)
 
 c = call lolmoped ();
 y = 5 + call ahaha(2, 2, 2);
+
+print(y);
 
 looooool = (sin(x ^ 5)*cos(55*x - SQRT(x)))';
 $

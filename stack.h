@@ -52,7 +52,7 @@ const stackElem_t CANARY3  = 0xC0FFEEBAD;
 const stackElem_t CANARY4  = 0xDED;
 const stackElem_t EPS      = 1e-6;
 
-const char* const FILE_TXT = "logs.txt";
+const char* const FILE_TXT = "stack_log.txt";
 
 #define ASSERT_OK(stk)            assert(stackVerify(stk) == WRONG_ALL_OK)
 #define POIZON                    NAN

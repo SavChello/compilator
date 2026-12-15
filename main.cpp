@@ -1,4 +1,4 @@
-#include "parse.h"
+#include "compilator.h"
 
 
 
@@ -13,11 +13,12 @@ int main(int argc, char* argv[])
     Dump(ast_tree);
     nodeTextReturn(ast_tree, argv[2]);
   
-    CPU cpu;
-    initCPU(&cpu, argv[3]);
-    byteCode(&cpu);
+    SPU spu;
+    initSPU(&spu, argv[3]);
+    byteCode(&spu);
 
     freeLexems(lexems);
     nodeDestruct(ast_tree);
+    destructSPU(&spu);
 }
 
