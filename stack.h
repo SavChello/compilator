@@ -10,21 +10,22 @@ typedef double stackElem_t;
 #define ON_DBG(...)
 #endif
 
-// TODO: codestyle, enums mangling
-enum wrongs {
-    ALL_OK,
-    OVER_FLOW,
-    UNDER_FLOW,
-    POIZON_BEFORE_END,
-    STACK_NULL,
-    DATA_NULL,
-    USE_AFTER_FREE,
-    WRONG_TYPE,
-    DEAD_CANARY,
-    DEAD_HASH
+enum wrongs 
+{
+    WRONG_ALL_OK,
+    WRONG_OVERFLOW,
+    WRONG_UNDERFLOW,
+    WRONG_POIZON_BEFORE_END,
+    WRONG_STACK_NULL,
+    WRONG_DATA_NULL,
+    WRONG_USE_AFTER_FREE,
+    WRONG_BAD_TYPE,
+    WRONG_DEAD_CANARY,
+    WRONG_DEAD_HASH
 };
 
-struct stacks_t {
+struct stacks_t 
+{
     stackElem_t         canary_stk1;
 
     #ifdef STACK_DEBUG
@@ -50,9 +51,10 @@ const stackElem_t CANARY2  = 0xEB1DEDA;
 const stackElem_t CANARY3  = 0xC0FFEEBAD;
 const stackElem_t CANARY4  = 0xDED;
 const stackElem_t EPS      = 1e-6;
+
 const char* const FILE_TXT = "logs.txt";
 
-#define ASSERT_OK(stk)            assert(stackVerify(stk) == ALL_OK)
+#define ASSERT_OK(stk)            assert(stackVerify(stk) == WRONG_ALL_OK)
 #define POIZON                    NAN
 #define STACK_INIT(stk, capacity) stackInit(&stk, capacity ON_DBG(, __FILE__, #stk, __LINE__))
 

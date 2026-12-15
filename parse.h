@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 
 #include "stack.h"
+#include "pc.h"
 
 typedef double elem_t;
 
@@ -95,8 +96,15 @@ struct opEntry_t
     size_t      len;
 };
 
-extern const opEntry_t optable[];
+struct asmEntry_t
+{
+    AsmFuncs    op;
+    const char* text;
+    size_t      len;
+};
 
+extern const opEntry_t  optable[];
+extern const asmEntry_t asmtable[];
 
 
 
@@ -116,12 +124,10 @@ const int MAX_SIZE = 256;
         (void*)node->left, (void*)node->right                                                               \
     )
 
-#define CMP(oper)        (lexem[*i].type == TYPE_OP && lexem[*i].data.op == oper)
-#define CMP_LEFT_CNST(x) ((*node)->left->data.elem == x && (*node)->left->type == TYPE_CONST)
-#define CMP_RGHT_CNST(x) ((*node)->right->data.elem == x && (*node)->right->type == TYPE_CONST)
+#define REDIRECT_ADR(num) do { *(cpu->byte_cod) = (num); (cpu->byte_cod)++; (*count)++; } while(0)
+#define CMP_LXM(oper)     (lexem[*i].type == TYPE_OP && lexem[*i].data.op == oper)
 
-
-#define SYNTAX_ERROR   do { syntaxError_i(*i); return NULL; } while(0)
+#define SYNTAX_ERROR      do { syntaxError_i(*i); return NULL; } while(0)
 
 #define _ASGN(L, R)  nodeNewOper(OP_ASGN, L, R)
 #define _EQL(L, R)   nodeNewOper(OP_EQL, L, R)
@@ -145,7 +151,7 @@ const int MAX_SIZE = 256;
 #define _STMT(L, R)  nodeNewOper(OP_STMT, L, R)
 #define _FUNC(L, R)  nodeNewOper(OP_FUNC, L, R)
 #define _PARM(L, R)  nodeNewOper(OP_PARM, L, R)
-#define _CALL(L, R)  nodeNewOper(OP_PARM, L, R)
+#define _CALL(L, R)  nodeNewOper(OP_CALL, L, R)
 
 #define _NUM(N)      nodeNewElem(N)
 #define _VAR(X)      nodeNewVars(X)
@@ -205,7 +211,25 @@ Node_t*              nodeASTAlloc   (const char* buffer);
 Node_t*              nodeASTCreate  (const char** ptr);
 void                 nodeTextReturn (Node_t* node, const char* filename);
 void                 nodePrint      (Node_t* node, FILE* file);
-
+RAM_t                astToAsm       (Node_t* ast, const char* file_name);
+size_t               getVarAddr     (RAM_t* ram, const char* var);
+int                  cutIndexAsm    (CPU* cpu, char* buffer, size_t count_chars);
+void                 redirectInt    (double num, CPU* cpu, int* count);
+void                 redirectReg    (char* arg, CPU* cpu, int* count);
+void                 redirectAdr    (AsmFuncs num, CPU* cpu, int* count);
+void                 astExpr        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 collectVars    (Node_t* ast, RAM_t* ram);
+void                 emitFuncParams (Node_t* parm, FILE* file, RAM_t* ram);
+void                 emitCallArgs   (Node_t* parm, FILE* file, RAM_t* ram);
+void                 astMathOpers   (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astSQRT        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astSTMT        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astASGN        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astIF          (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astFUNC        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astPARM        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astRTRN        (Node_t* ast, FILE* file, RAM_t* ram);
+void                 astCALL        (Node_t* ast, FILE* file, RAM_t* ram);
 
 
 Node_t*              getG           (Node_t* lexem);

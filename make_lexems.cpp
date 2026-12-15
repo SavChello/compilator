@@ -104,7 +104,6 @@ Node_t nodeVar(Parse_t* str)
     }
 
     Node_t node = {};
-
     node.type = TYPE_VAR;
     node.data.var = strdup(var);
 
@@ -119,8 +118,8 @@ Node_t nodeConst(Parse_t* str)
         val = val * 10 + str->s[str->p] - '0';
         str->p++;
     }
-    Node_t node = {};
 
+    Node_t node = {};
     node.type = TYPE_CONST;
     node.data.elem = val;
 
@@ -134,8 +133,8 @@ Node_t nodeOperation(Parse_t* str)
         if (strncmp(str->s + str->p, optable[i].text, optable[i].len) == 0)
         {
             str->p += optable[i].len;
-            Node_t node = {};
 
+            Node_t node = {};
             node.type = TYPE_OP;
             node.data.op = optable[i].op;
 

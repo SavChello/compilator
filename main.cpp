@@ -4,14 +4,19 @@
 
 int main(int argc, char* argv[]) 
 {
-    if (argc != 3) return -fprintf(stderr, "No file\n");
+    if (argc != 4) return -fprintf(stderr, "No file\n");
     Parse_t str = parseStrInit(argv[1]);
 
     Node_t* lexems = nodeLexems(&str);
     Node_t* ast_tree = getG(lexems);
+    RAM_t ram = astToAsm(ast_tree, argv[3]);
     Dump(ast_tree);
     nodeTextReturn(ast_tree, argv[2]);
   
+    CPU cpu;
+    initCPU(&cpu, argv[3]);
+    byteCode(&cpu);
+
     freeLexems(lexems);
     nodeDestruct(ast_tree);
 }

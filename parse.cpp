@@ -61,13 +61,13 @@ Node_t* getV(Node_t* lexem, int* i)
 
 Node_t* getSeq(Node_t* lexem, int* i)
 {
-    if (!(CMP(OP_DOLLAR) || CMP(OP_R_FIG_BR) || CMP(OP_UNKNOWN)))
+    if (!(CMP_LXM(OP_DOLLAR) || CMP_LXM(OP_R_FIG_BR) || CMP_LXM(OP_UNKNOWN)))
     {
         Node_t* left_op = getOp(lexem, i);
         if (!left_op)
             return NULL;
 
-        if ((CMP(OP_DOLLAR) || CMP(OP_R_FIG_BR)))
+        if ((CMP_LXM(OP_DOLLAR) || CMP_LXM(OP_R_FIG_BR)))
             return _STMT(left_op, NULL);
         
         Node_t* right_op = getSeq(lexem, i);
@@ -182,7 +182,7 @@ Node_t* getCall(Node_t* lexem, int* i)
 
     if (comparison_op(OP_LEFT_BR, lexem, i))
     {
-        if (!CMP(OP_RGHT_BR))
+        if (!CMP_LXM(OP_RGHT_BR))
         {
             params = getCallParms(lexem, i);
             if (!params) SYNTAX_ERROR;

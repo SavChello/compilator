@@ -30,7 +30,7 @@ const opEntry_t optable[] =
     { OP_R_FIG_BR, "}",       1 },
     { OP_STMT,     ";",       1 },
     { OP_FUNC,     "func",    4 },
-    { OP_PARM,     "param",   5 },
+    { OP_PARM,     "params",  6 },
     { OP_COMMA,    ",",       1 },
     { OP_CALL,     "call",    4 },
     { OP_RTRN,     "return",  6 },

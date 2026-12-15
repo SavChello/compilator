@@ -1,2 +1,8 @@
-looooool = (sin(x ^ 5)*cos(55*x -   SQRT(x)))';
+func fact params n
+{
+    if (n == 1) {return 1;}
+    r = call fact(n - 1);
+    return n * r;
+}
+ans = call fact(3);
 $
