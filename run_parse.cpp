@@ -97,8 +97,18 @@ Node_t* getOp(Node_t* lexem, int* i)
     if (comparison_op(OP_RTRN, lexem, i))
         return getRtrn(lexem, i);
 
+    //if (comparison_op(OP_INIT, lexem, i))
+    //    return getInit(lexem, i);
+
     return getA(lexem, i);
 }
+
+//Node_t* getInit(Node_t* lexem, int* i)
+//{
+//    Node_t* node = getA(lexem, i);
+
+//}
+
 
 
 Node_t* getRtrn(Node_t* lexem, int* i)
@@ -214,6 +224,21 @@ Node_t* getA(Node_t* lexem, int* i)
     Node_t* val1 = getE(lexem, i);
     if (comparison_op(OP_ASGN, lexem, i))
         val1 = _ASGN(val1, getE(lexem, i));
+
+    if (comparison_op(OP_ADD_ASGN, lexem, i))
+        val1 = _ASGN(val1, _ADD(_COPY(val1), getE(lexem, i)));
+
+    if (comparison_op(OP_SUB_ASGN, lexem, i))
+        val1 = _ASGN(val1, _SUB(_COPY(val1), getE(lexem, i)));
+
+    if (comparison_op(OP_MUL_ASGN, lexem, i))
+        val1 = _ASGN(val1, _MUL(_COPY(val1), getE(lexem, i)));
+
+    if (comparison_op(OP_DIV_ASGN, lexem, i))
+        val1 = _ASGN(val1, _DIV(_COPY(val1), getE(lexem, i)));
+
+    if (comparison_op(OP_DEG_ASGN, lexem, i))
+        val1 = _ASGN(val1, _DEG(_COPY(val1), getE(lexem, i)));
 
     if (comparison_op(OP_STMT, lexem, i))
         return val1;

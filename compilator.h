@@ -48,7 +48,12 @@ enum Operations
     OP_DIFF,     
     OP_IF,     
     OP_EQL,       
-    OP_ASGN,   
+    OP_ASGN,
+    OP_ADD_ASGN,
+    OP_SUB_ASGN,      
+    OP_DIV_ASGN,   
+    OP_MUL_ASGN,      
+    OP_DEG_ASGN,
     OP_LEFT_BR,
     OP_RGHT_BR,
     OP_DOLLAR,
@@ -64,6 +69,7 @@ enum Operations
     OP_COMMA,
     OP_CALL,
     OP_RTRN,
+    OP_INIT,
     OP_UNKNOWN
 };
 
@@ -164,6 +170,7 @@ const int MAX_SIZE = 256;
 #define _DR          diff(node->right)
 #define _CL          nodeCopy(node->left)
 #define _CR          nodeCopy(node->right)
+#define _COPY(n)     nodeCopy(n)
 
 
 void                 syntaxError    (const Parse_t* str);
@@ -173,6 +180,7 @@ void                 skipComments   (Parse_t* str);
 void                 skipSpace      (Parse_t* str);
 int                  checkVarOp     (const char* var);
 Node_t               nodeNull       ();
+size_t               varCharLen     (const char* s);
 Node_t               nodeVar        (Parse_t* str);
 Node_t               nodeConst      (Parse_t* str);
 Node_t               nodeOperation  (Parse_t* str);

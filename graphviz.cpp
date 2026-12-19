@@ -18,8 +18,8 @@ void nodeDumpInit(Node_t* node, FILE* graph)
                 case OP_R_FIG_BR: NODE_PRINT(node, "TYPE_OP", "%s", "&#125;", graph); break;
                 default:          NODE_PRINT(node, "TYPE_OP", "%s", optable[node->data.op].text, graph); break;
             }   break;
-        case TYPE_CONST: NODE_PRINT(node, "TYPE_CONST", "%lg", node->data.elem, graph); break;
-        case TYPE_VAR:   NODE_PRINT(node, "TYPE_VAR",   "%s",  node->data.var,  graph); break;
+        case TYPE_CONST:          NODE_PRINT(node, "TYPE_CONST", "%lg", node->data.elem, graph); break;
+        case TYPE_VAR:            NODE_PRINT(node, "TYPE_VAR",   "%s",  node->data.var,  graph); break;
     }
 
     if (node->left)  nodeDumpInit(node->left,  graph);

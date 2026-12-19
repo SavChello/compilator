@@ -8,6 +8,8 @@ int main(int argc, char* argv[])
     Parse_t str = parseStrInit(argv[1]);
 
     Node_t* lexems = nodeLexems(&str);
+    if (!lexems) assert(0);
+    
     Node_t* ast_tree = getG(lexems);
     RAM_t ram = astToAsm(ast_tree, argv[3]);
     Dump(ast_tree);

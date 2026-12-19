@@ -3,6 +3,7 @@
 void syntaxError(const Parse_t* str)
 {
     printf("Lexems Syntax Error at pos %d: \"%s\"\n", str->p, str->s + str->p);
+    
 }
 
 Node_t* nodeLexems(Parse_t* str)
@@ -30,10 +31,17 @@ Node_t* nodeLexems(Parse_t* str)
 
         else if (isdigit(str->s[str->p]))
             node = nodeConst(str);
-        else if (isalpha(str->s[str->p]))
-            node = nodeVar(str);
         else
+        {
             node = nodeOperation(str);
+            if (node.type == TYPE_OP && node.data.op == OP_UNKNOWN)
+            {
+                if (varCharLen(str->s + str->p) > 0)
+                    node = nodeVar(str);
+                else
+                    syntaxError(str);
+            }
+        }
 
         if (node.type == TYPE_OP && node.data.op == OP_UNKNOWN) 
             return freeLexems(tokens);
@@ -56,8 +64,19 @@ void skipComments(Parse_t* str)
 
 void skipSpace(Parse_t* str)
 {
-    while(isspace(str->s[str->p]))
-        str->p++;
+    while (str->s[str->p] != '\0')
+    {
+        if (isspace((unsigned char)str->s[str->p]))
+            str->p++;
+        else if (strncmp(str->s + str->p, "и", 2) == 0)
+            str->p += 2;
+        else if (strncmp(str->s + str->p, "раза", 8) == 0)
+            str->p += 8;
+        else if (strncmp(str->s + str->p, "раз", 6) == 0)
+            str->p += 6;
+        else
+            break;
+    }
 }
 
 int checkVarOp(const char* var)
@@ -80,18 +99,40 @@ Node_t nodeNull()
     return node_null;
 }
 
+size_t varCharLen(const char* s) 
+{
+    uint8_t b0 = (uint8_t)s[0];
+    if (isalnum(b0) || b0 == '_') 
+        return 1;
+    if ((b0 == 0xD0 || b0 == 0xD1) && s[1] != '\0') 
+        return 2;
+    return 0;
+}
+
 Node_t nodeVar(Parse_t* str)
 {
     char var[256] = {};
-    int offset = 0;
+    size_t offset = 0;
+    size_t step = 0;
     
-    if (sscanf(str->s + str->p, "%255[A-Za-z0-9_]%n", var, &offset) != 1)
+    const char* start = str->s + str->p;
+    
+    do 
+    {
+        step = varCharLen(start + offset);
+        offset += step;
+    } while (step > 0 && offset + step < sizeof(var));
+
+    if (offset == 0)
     {
         syntaxError(str);
         return nodeNull();
     }
 
+    var[offset] = '\0';
+    memcpy(var, start, offset);
     str->p += offset;
+
 
     int num_op = checkVarOp(var);
     if (num_op != -1) 
@@ -139,7 +180,7 @@ Node_t nodeOperation(Parse_t* str)
             return node;
         }
     }
-    syntaxError(str);
+    //syntaxError(str);
     return nodeNull();
 }
 
